@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { publicPageMetadata, siteUrl } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -51,6 +52,15 @@ export async function generateMetadata({
   if (!property) {
     return {
       title: "Imóvel não encontrado",
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const path = `/imoveis/${encodeURIComponent(property.slug)}`;
+  if (property.is_dev_preview) {
+    return {
+      ...publicPageMetadata(path, "Anúncio demonstrativo", "Exemplo ilustrativo de uma ficha de imóvel, sem oferta disponível para negociação."),
+      robots: { index: false, follow: true },
     };
   }
 
@@ -67,22 +77,22 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/imoveis/${property.slug}`,
+      canonical: siteUrl(path),
     },
     openGraph: {
       title,
       description,
       type: "article",
-      url: `/imoveis/${property.slug}`,
+      url: siteUrl(path),
+      locale: "pt_BR",
       images: [
         {
           url: cover.url,
-          width: 1200,
-          height: 630,
           alt: cover.alt,
         },
       ],
     },
+    twitter: { card: "summary_large_image", title, description, images: [cover.url] },
   };
 }
 
@@ -101,8 +111,7 @@ export default async function PropertyDetailPage({
     getSiteSettings(),
   ]);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const publicPropertyUrl = `${siteUrl}/imoveis/${property.slug}`;
+  const publicPropertyUrl = siteUrl(`/imoveis/${encodeURIComponent(property.slug)}`);
   const cover = getCoverImage(property);
 
   const mapQuery = property.hide_exact_address
@@ -144,10 +153,17 @@ export default async function PropertyDetailPage({
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] pb-24">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      {!property.is_dev_preview && settings.is_configured && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
+      {property.is_dev_preview && (
+        <p className="border-b border-cyan-200 bg-cyan-50 px-4 py-3 text-center text-sm text-zinc-800">
+          Anúncio demonstrativo. Fotos e informações ilustrativas; imóvel indisponível para negociação.
+        </p>
+      )}
 
       {/* Breadcrumb e Barra de Identificação */}
       <div className="border-b border-[#E5E5E5] bg-[#F5F5F5]">
@@ -180,7 +196,7 @@ export default async function PropertyDetailPage({
                   : "warning"
               }
             >
-              {AVAILABILITY_STATUS_LABELS[property.availability_status]}
+              {property.is_dev_preview ? "Demonstração" : AVAILABILITY_STATUS_LABELS[property.availability_status]}
             </Badge>
           </div>
         </div>

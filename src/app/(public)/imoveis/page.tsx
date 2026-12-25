@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import { PropertiesCatalogView } from "@/components/properties/properties-catalog-view";
 import {
   getDistinctLocations,
@@ -9,14 +9,11 @@ import {
   type RawSearchParams,
 } from "@/lib/parse-filters";
 
-export const metadata: Metadata = {
-  title: "Portfólio Completo de Imóveis | Venda e Locação",
-  description:
-    "Consulte nosso acervo completo de imóveis residenciais, comerciais e de alto padrão para compra e locação.",
-  alternates: {
-    canonical: "/imoveis",
-  },
-};
+export const metadata = publicPageMetadata(
+  "/imoveis",
+  "Portfólio Completo de Imóveis | Venda e Locação",
+  "Consulte nosso acervo completo de imóveis residenciais, comerciais e de alto padrão para compra e locação.",
+);
 
 export default async function ImoveisCatalogPage({
   searchParams,

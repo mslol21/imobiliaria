@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+﻿import { publicPageMetadata } from "@/lib/seo";
 import {
   Camera,
   ShieldCheck,
@@ -7,11 +7,11 @@ import {
 } from "lucide-react";
 import { PublicContactForm } from "@/components/forms/public-contact-form";
 
-export const metadata: Metadata = {
-  title: "Anunciar Meu Imóvel | Captação e Avaliação",
-  description:
-    "Comercialize seu imóvel com fotos profissionais, avaliação técnica fundamentada e qualificação rigorosa de interessados.",
-};
+export const metadata = publicPageMetadata(
+  "/anunciar",
+  "Anunciar Meu Imóvel | Captação e Avaliação",
+  "Conheça a página para proprietários que desejam apresentar imóveis para venda ou locação na Zona Leste de São Paulo.",
+);
 
 export default function AnunciarImovelPage() {
   return (

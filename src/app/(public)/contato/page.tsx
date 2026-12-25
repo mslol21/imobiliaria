@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+﻿import { publicPageMetadata } from "@/lib/seo";
 import {
   MapPin,
   Phone,
@@ -11,11 +11,11 @@ import { PublicContactForm } from "@/components/forms/public-contact-form";
 import { getSiteSettings } from "@/services/settings.service";
 import { sanitizePhoneForWhatsApp } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Contato & Atendimento | Fale com um Especialista",
-  description:
-    "Entre em contato com nossa equipe de consultoria para agendar visitas, avaliar seu imóvel ou receber opções personalizadas.",
-};
+export const metadata = publicPageMetadata(
+  "/contato",
+  "Contato & Atendimento | Fale com um Especialista",
+  "Veja as opções de contato e atendimento para tirar dúvidas sobre imóveis, visitas ou serviços na Zona Leste.",
+);
 
 export default async function ContatoPage() {
   const settings = await getSiteSettings();

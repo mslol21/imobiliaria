@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import { PropertiesCatalogView } from "@/components/properties/properties-catalog-view";
 import {
   getDistinctLocations,
@@ -9,14 +9,11 @@ import {
   type RawSearchParams,
 } from "@/lib/parse-filters";
 
-export const metadata: Metadata = {
-  title: "Imóveis para Alugar em Guaianases e Zona Leste",
-  description:
-    "Encontre imóveis para alugar em Guaianases e na Zona Leste de São Paulo. Pesquise por bairro, tipo e faixa de aluguel.",
-  alternates: {
-    canonical: "/alugar",
-  },
-};
+export const metadata = publicPageMetadata(
+  "/alugar",
+  "Imóveis para Alugar em Guaianases e Zona Leste",
+  "Encontre imóveis para alugar em Guaianases e na Zona Leste de São Paulo. Pesquise por bairro, tipo e faixa de aluguel.",
+);
 
 export default async function AlugarPage({
   searchParams,
