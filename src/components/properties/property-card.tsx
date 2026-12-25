@@ -56,7 +56,7 @@ export function PropertyCard({
       >
         <Image
           src={cover.url}
-          alt={cover.alt || property.title}
+          alt={property.is_dev_preview ? `Imagem ilustrativa: ${property.title}` : cover.alt || property.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           priority={priority}
@@ -70,6 +70,7 @@ export function PropertyCard({
         {/* Badges Superiores */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
+            {property.is_dev_preview && <span className="rounded-md bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">Demonstração</span>}
             <span
               className={cn(
                 "rounded-md px-2.5 py-1 text-xs font-semibold shadow-sm",
@@ -117,15 +118,15 @@ export function PropertyCard({
           <div className="pt-1">
             <div className="flex items-baseline gap-1">
               <span className="text-2xl font-bold tracking-tight text-cyan-950 group-hover:text-cyan-700 transition-colors">
-                {priceInfo.value}
+                {property.is_dev_preview ? "Valor ilustrativo" : priceInfo.value}
               </span>
-              {priceInfo.suffix && (
+              {!property.is_dev_preview && priceInfo.suffix && (
                 <span className="text-xs font-semibold text-cyan-700">
                   {priceInfo.suffix}
                 </span>
               )}
             </div>
-            {property.condo_fee && property.condo_fee > 0 ? (
+            {!property.is_dev_preview && property.condo_fee && property.condo_fee > 0 ? (
               <p className="text-[11px] text-zinc-500 mt-0.5">
                 Condomínio: {formatCurrencyBRL(property.condo_fee)}/mês
               </p>

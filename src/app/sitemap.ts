@@ -1,73 +1,39 @@
 import type { MetadataRoute } from "next";
 import { getPublicProperties } from "@/services/property.service";
+import { siteUrl, shouldIndexSite } from "@/lib/seo";
+
+const publicPaths = ["/", "/comprar", "/alugar", "/imoveis", "/sobre", "/contato", "/anunciar", "/privacidade"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  if (!shouldIndexSite()) return [];
 
-  // Páginas estáticas principais
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/comprar`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/alugar`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/imoveis`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/sobre`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/contato`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/anunciar`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/privacidade`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-  ];
+  const staticRoutes: MetadataRoute.Sitemap = publicPaths.map((path) => ({
+    url: siteUrl(path),
+  }));
+  const properties: MetadataRoute.Sitemap = [];
+  const seen = new Set<string>();
 
-  // Imóveis publicados dinâmicos
+  // O serviço limita porPagina a 24. Percorrer todas as páginas públicas
+  // em vez de solicitar 100 e publicar apenas os primeiros 24 imóveis.
   try {
-    const { items: properties } = await getPublicProperties({ porPagina: 100 });
-    const propertyRoutes: MetadataRoute.Sitemap = properties.map((prop) => ({
-      url: `${baseUrl}/imoveis/${prop.slug}`,
-      lastModified: new Date(prop.updated_at || prop.created_at),
-      changeFrequency: "weekly",
-      priority: 0.85,
-    }));
-
-    return [...staticRoutes, ...propertyRoutes];
+    let totalPages = 1;
+    for (let page = 1; page <= totalPages && staticRoutes.length + properties.length < 50000; page++) {
+      const result = await getPublicProperties({ pagina: page, porPagina: 24 });
+      if (result.dataSource !== "supabase" || result.items.length === 0) break;
+      totalPages = result.totalPages;
+      for (const property of result.items) {
+        if (property.is_dev_preview || !property.slug || seen.has(property.slug)) continue;
+        if (staticRoutes.length + properties.length >= 50000) break;
+        seen.add(property.slug);
+        const lastModified = new Date(property.updated_at || property.created_at);
+        properties.push({
+          url: siteUrl(`/imoveis/${encodeURIComponent(property.slug)}`),
+          ...(Number.isNaN(lastModified.getTime()) ? {} : { lastModified }),
+        });
+      }
+    }
   } catch {
-    return staticRoutes;
+    // Manter páginas válidas já coletadas, sem inventar anúncios.
   }
+  return [...staticRoutes, ...properties];
 }

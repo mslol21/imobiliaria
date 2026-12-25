@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import { PropertiesCatalogView } from "@/components/properties/properties-catalog-view";
 import {
   getDistinctLocations,
@@ -9,14 +9,11 @@ import {
   type RawSearchParams,
 } from "@/lib/parse-filters";
 
-export const metadata: Metadata = {
-  title: "Imóveis à Venda em Guaianases e Zona Leste de São Paulo",
-  description:
-    "Pesquise casas e apartamentos à venda em Guaianases e na Zona Leste de São Paulo. Filtre por bairro, preço e características.",
-  alternates: {
-    canonical: "/comprar",
-  },
-};
+export const metadata = publicPageMetadata(
+  "/comprar",
+  "Imóveis à Venda em Guaianases e Zona Leste de São Paulo",
+  "Pesquise casas e apartamentos à venda em Guaianases e na Zona Leste de São Paulo. Filtre por bairro, preço e características.",
+);
 
 export default async function ComprarPage({
   searchParams,

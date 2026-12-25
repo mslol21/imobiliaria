@@ -1,11 +1,11 @@
-﻿import type { Metadata } from "next";
+﻿import { publicPageMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/services/settings.service";
 
-export const metadata: Metadata = {
-  title: "Política de Privacidade e Proteção de Dados (LGPD)",
-  description:
-    "Saiba como coletamos e protegemos seus dados em conformidade com a Lei Geral de Proteção de Dados.",
-};
+export const metadata = publicPageMetadata(
+  "/privacidade",
+  "Política de Privacidade e Proteção de Dados (LGPD)",
+  "Saiba como coletamos e protegemos seus dados em conformidade com a Lei Geral de Proteção de Dados.",
+);
 
 export default async function PrivacidadePage() {
   const settings = await getSiteSettings();

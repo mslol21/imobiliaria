@@ -1,5 +1,5 @@
 import React from "react";
-import type { Metadata } from "next";
+import { publicPageMetadata, siteUrl } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -34,11 +34,11 @@ import {
 } from "@/services/settings.service";
 import { sanitizePhoneForWhatsApp } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Casas e Apartamentos em Guaianases e Zona Leste | Comprar e Alugar",
-  description:
-    "Veja casas, apartamentos e imóveis comerciais em Guaianases e na Zona Leste de São Paulo. Encontre opções para comprar ou alugar.",
-};
+export const metadata = publicPageMetadata(
+  "/",
+  "Casas e Apartamentos em Guaianases e Zona Leste | Comprar e Alugar",
+  "Veja casas, apartamentos e imóveis comerciais em Guaianases e na Zona Leste de São Paulo. Encontre opções para comprar ou alugar.",
+);
 
 export default async function HomePage() {
   const [
@@ -66,6 +66,17 @@ export default async function HomePage() {
 
   return (
     <div className="bg-white text-zinc-900">
+      {settings.is_configured && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              { "@type": "WebSite", "@id": siteUrl("/#website"), url: siteUrl("/"), name: settings.agency_name, inLanguage: "pt-BR" },
+              { "@type": "WebPage", "@id": siteUrl("/#webpage"), url: siteUrl("/"), name: "Imóveis em Guaianases e Zona Leste", isPartOf: { "@id": siteUrl("/#website") }, inLanguage: "pt-BR" },
+            ],
+          }).replace(/</g, "\\u003c"),
+        }} />
+      )}
       <HomeScrollMotion />
       {/* =================================================================== */}
       {/* 2. HERO COM FOTOGRAFIA IMOBILIÁRIA E PESQUISA                       */}
@@ -73,7 +84,7 @@ export default async function HomePage() {
       <section data-motion-hero className="relative min-h-[520px] lg:min-h-[580px] flex items-center justify-center overflow-hidden bg-slate-950">
         <Image
           src={heroImage}
-          alt="Fachada residencial moderna e elegante"
+          alt={heroBanner?.id === "default-hero-banner" || !heroBanner ? "Imagem ilustrativa de fachada residencial" : "Fachada residencial moderna e elegante"}
           fill
           priority
           sizes="100vw"
@@ -88,7 +99,7 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center px-4 py-12 text-center sm:px-6 lg:px-8 lg:py-16">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 border border-orange-400/40 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-orange-300 backdrop-blur-md mb-3">
             <Building2 className="h-3.5 w-3.5 text-orange-300" />
-            <span>S&A Gestora Imobiliária • Guaianases</span>
+            <span>{settings.agency_name} • Guaianases</span>
           </span>
 
           <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl leading-tight">
@@ -533,6 +544,22 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="perguntas-heading">
+        <h2 id="perguntas-heading" className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">Perguntas frequentes</h2>
+        <div className="mt-5 space-y-3">
+          {[
+            ["Como pesquisar imóveis para comprar ou alugar na Zona Leste?", "Use a busca ou as páginas de compra e locação para selecionar bairro, faixa de preço e características desejadas."],
+            ["O que posso conferir na ficha de um imóvel?", "Quando há anúncios publicados, a ficha reúne informações do imóvel, imagens e condições informadas. Confirme disponibilidade e detalhes com o responsável antes de negociar."],
+            ["Como apresentar meu imóvel para venda ou locação?", "A página Anunciar reúne o caminho para solicitar informações de captação. Caso o atendimento esteja em configuração, aguarde a confirmação dos dados oficiais."],
+            ["A vitrine confirma a disponibilidade dos imóveis?", "Não. Anúncios e condições podem mudar e precisam de confirmação; anúncios identificados como demonstrativos são apenas exemplos e não estão disponíveis para negociação."],
+          ].map(([question, answer]) => (
+            <details key={question} className="rounded-xl border border-zinc-200 bg-white px-5 py-4">
+              <summary className="cursor-pointer font-semibold text-zinc-900">{question}</summary>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-600">{answer}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>

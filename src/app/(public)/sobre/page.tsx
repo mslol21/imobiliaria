@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+﻿import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -10,11 +10,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/services/settings.service";
 
-export const metadata: Metadata = {
-  title: "Sobre Nós | Imóveis em Guaianases e Zona Leste",
-  description:
-    "Conheça a proposta de atendimento imobiliário para Guaianases e bairros da Zona Leste de São Paulo.",
-};
+export const metadata = publicPageMetadata(
+  "/sobre",
+  "Sobre Nós | Imóveis em Guaianases e Zona Leste",
+  "Conheça a proposta de atendimento imobiliário para Guaianases e bairros da Zona Leste de São Paulo.",
+);
 
 export default async function SobrePage() {
   const settings = await getSiteSettings();

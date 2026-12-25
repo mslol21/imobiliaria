@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { getSiteSettings } from "@/services/settings.service";
+import { SITE_URL, SOCIAL_IMAGE, shouldIndexSite } from "@/lib/seo";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -19,13 +20,11 @@ const manrope = Manrope({
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
   const brandName = settings.agency_name || "Imóveis na Zona Leste";
 
   return {
-    metadataBase: new URL(baseUrl),
+    metadataBase: new URL(SITE_URL),
     title: {
       default: `${brandName} | Casas e Apartamentos em Guaianases e Zona Leste`,
       template: `%s | ${brandName}`,
@@ -37,9 +36,11 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: brandName,
       title: `${brandName} | Imóveis para Comprar ou Alugar em Guaianases`,
       description: settings.agency_slogan,
+      images: [SOCIAL_IMAGE],
     },
+    twitter: { card: "summary_large_image", images: [SOCIAL_IMAGE.url] },
     robots: {
-      index: true,
+      index: shouldIndexSite(),
       follow: true,
     },
   };
